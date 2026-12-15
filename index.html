@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>FSSAI licence tier &amp; display kit · Open MSME</title>
+  <meta name="description" content="Work out whether a catering or cloud-kitchen business needs Basic Registration, a State Licence or a Central Licence — from thresholds you load and verify yourself — with an application checklist, a working display board and a hygiene self-audit.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="FSSAI licence tier &amp; display kit · Open MSME">
+  <meta property="og:description" content="Licence tier from turnover and capacity, with the rule and the numbers shown. Thresholds are yours to load and verify; until you do, the verdict stays a draft.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">licence tier</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Food service · India</div>
+        <h1>FSSAI licence tier &amp; display kit</h1>
+        <p class="lede">Which tier does your kitchen need — Basic Registration, a State Licence or a Central Licence? This tool compares your turnover and capacity against thresholds <strong>you load from the current regulation</strong>, shows the rule and the numbers behind the answer, and helps you prepare the paperwork, the display board and a hygiene self-audit.</p>
+        <div class="who">
+          <span class="pill">Caterers · cloud kitchens · homestay kitchens · hotel F&amp;B</span>
+          <span class="pill reg">FSS Act, 2006</span>
+          <span class="pill reg">Licensing &amp; Registration Regulations, 2011</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="note bad" id="top-warning">
+        <strong>Read this first.</strong> Which licence you must hold is a legal question. This tool ships
+        <strong>no threshold figures at all</strong> — the turnover and capacity figures that decide the tier
+        have been amended more than once, and a confident wrong number here is exactly what makes a business
+        operate under the wrong licence. You enter each figure from the current regulation, record where you
+        got it, and confirm it. Until every figure the answer rests on is confirmed, the verdict is stamped
+        <strong>DRAFT</strong> and is not a determination. This tool is not legal advice and makes nobody compliant.
+      </div>
+
+      <div class="cols calc">
+        <section class="card" id="step-inputs">
+          <h2>1 · Your business</h2>
+          <div class="field">
+            <label for="activity">Kind of food business</label>
+            <select id="activity"></select>
+          </div>
+          <p class="fine" id="activity-note"></p>
+
+          <div class="field">
+            <label for="fbo-name">Name of the business <span class="hint">used on the board and the checklists</span></label>
+            <input type="text" id="fbo-name" maxlength="120" autocomplete="off">
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="v-turnover">Annual turnover <span class="hint">last financial year, or your projection</span></label>
+              <div class="inp has-pre"><span class="pre">&#8377;</span><input type="text" id="v-turnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 1800000"></div>
+            </div>
+            <div class="field">
+              <label for="v-capacity">Capacity <span class="hint" id="cap-unit-hint">per day</span></label>
+              <input type="text" id="v-capacity" inputmode="decimal" autocomplete="off" placeholder="e.g. 400">
+            </div>
+          </div>
+          <p class="fine">Turnover in rupees, to the paisa if you like — it is held as an exact integer number of paise, never a decimal that drifts. Leave a box empty if the criterion does not apply to you; an empty box is reported as a gap, never read as zero.</p>
+
+          <h2 class="sec">Conditions that force a tier</h2>
+          <p class="fine warn" id="trigger-note"></p>
+          <div id="triggers"></div>
+          <div class="btnrow tight"><button class="btn ghost" id="add-trigger" type="button">+ Add a condition</button></div>
+        </section>
+
+        <section class="card sticky" id="verdict-card">
+          <h2>Licence tier</h2>
+          <div class="result-primary" id="verdict">
+            <div class="k" id="v-status">No tier &mdash; nothing entered</div>
+            <div class="v" id="v-tier">&mdash;</div>
+            <div class="sub" id="v-reason">Choose your kind of business and enter a turnover.</div>
+          </div>
+          <div id="v-msgs" aria-live="polite"></div>
+          <table class="breakdown" id="v-table">
+            <thead><tr><th>Criterion</th><th>You entered</th><th>Compared against</th><th>Gives</th></tr></thead>
+            <tbody id="v-rows"></tbody>
+          </table>
+          <p class="fine" id="v-sources"></p>
+          <p class="fine warn">Which licence you must hold is a legal question and this tool does not settle it. It compares the figures you entered against the figures you loaded, and shows its working so you can check it. It is not legal advice, it is not an application, and it makes nobody compliant.</p>
+          <div class="btnrow">
+            <button class="btn primary" id="print-verdict" type="button">Print this verdict</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" id="step-thresholds">
+        <h2>2 · Thresholds &mdash; load them, then confirm them</h2>
+        <p class="fine warn">Nothing below ships with a figure in it. Open the current <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> as amended, or the licensing authority's current notification, copy each figure in, write down which document and which amendment you took it from and the date it took effect, then tick the confirmation. The tick is refused until the figure, the source and the date are all there.</p>
+        <div id="criteria"></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="export" type="button">Export my thresholds (JSON)</button>
+          <label class="btn ghost filelabel" for="import">Import thresholds</label>
+          <input type="file" id="import" accept="application/json,.json" class="sr">
+          <button class="btn ghost" id="reset-all" type="button">Clear everything</button>
+        </div>
+        <p class="fine">Your figures, sources, answers and board text are saved in this browser only. Nothing is sent anywhere. Export the JSON to keep a copy, to hand to your accountant, or to share a verified set with another branch.</p>
+      </section>
+
+      <section class="card" id="step-apply">
+        <h2>3 · Application checklist</h2>
+        <p class="fine" id="apply-note"></p>
+        <p class="fine" id="apply-tier">Pick a tier above and this list filters to it.</p>
+        <ul class="chklist" id="apply-list"></ul>
+        <div class="btnrow tight">
+          <button class="btn ghost" id="add-apply" type="button">+ Add a document</button>
+          <button class="btn ghost" id="print-apply" type="button">Print the checklist</button>
+        </div>
+      </section>
+
+      <section class="card" id="step-hygiene">
+        <h2>4 · Hygiene self-audit</h2>
+        <p class="fine warn" id="hygiene-note"></p>
+        <div class="result-primary small" id="audit-summary">
+          <div class="k">Self-audit</div>
+          <div class="v" id="audit-score">&mdash;</div>
+          <div class="sub" id="audit-sub">Not started.</div>
+        </div>
+        <ul class="chklist" id="hygiene-list"></ul>
+        <div class="btnrow tight">
+          <button class="btn ghost" id="add-hygiene" type="button">+ Add an item</button>
+          <button class="btn ghost" id="print-hygiene" type="button">Print the self-audit</button>
+        </div>
+      </section>
+
+      <section class="card" id="step-board">
+        <h2>5 · Display board</h2>
+        <div class="note bad" id="board-warning"></div>
+        <div class="row2" id="board-fields"></div>
+        <h3 class="boardh">Preview &mdash; A4 portrait</h3>
+        <div class="a4-scroll">
+          <div class="a4" id="board-preview"></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="print-board" type="button">Print the board (A4)</button>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How the tier is worked out</h2>
+        <p>The Food Safety and Standards Act, 2006 and the <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> made under it put every food business in one of three places: <strong>basic Registration</strong>, a <strong>State Licence</strong>, or a <strong>Central Licence</strong>. Which one you fall in depends on figures — turnover, handling or production capacity — and, for some kinds of business, on what you do regardless of size.</p>
+        <p>This tool holds the <em>shape</em> of that test and none of the numbers. You load the numbers. Then, for each criterion, it compares what you entered against the band you loaded and reports the tier that band gives. Where more than one criterion applies, <strong>the highest tier any of them requires is the one you need</strong> — so the tool shows every criterion it compared, and marks the one that was decisive, because that is the figure you have to watch.</p>
+        <p>A band is written as "up to and including X". A regulation worded "exceeding X" gives the same X, so there is no inclusive-or-exclusive guess to make: a turnover exactly equal to X sits in the lower band, and one paisa more crosses into the next.</p>
+        <p>Money is held as an exact whole number of <strong>paise</strong> and capacity to three decimal places of whatever unit you write in, so a comparison against a threshold never turns on a rounding artefact.</p>
+
+        <h2>What this tool will not do</h2>
+        <ul>
+          <li><strong>It will not guess a threshold.</strong> With no figures loaded it shows no tier. With figures loaded but unconfirmed it stamps the verdict DRAFT and says which figure is unconfirmed.</li>
+          <li><strong>It will not answer for a business it has no criterion for.</strong> Dairy units, manufacturers and slaughterhouses have their own capacity criteria in the regulation; this tool does not carry them and says so instead of falling back on the catering figures.</li>
+          <li><strong>It does not reproduce the prescribed display.</strong> The board in section 5 is this tool's own working layout. Check it against the current regulation before you put it on a wall.</li>
+          <li><strong>It does not reproduce the hygiene schedules.</strong> Every item in the self-audit is this tool's own wording of general practice, marked unverified until you record the requirement it comes from.</li>
+          <li><strong>It states no fee, no validity period and no penalty</strong>, and invents no form number, section number or licence category name.</li>
+          <li>It is not an application, not a filing, and not legal advice. It makes nobody compliant, certified or eligible.</li>
+        </ul>
+
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/food-permit-license-renewal-tracker/">Food permit &amp; licence renewal tracker</a> &mdash; once you hold the licence, track its expiry and the renewal window.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/nutrition-panel-builder/">Nutrition panel builder</a> &mdash; for packaged food, the nutrition information panel.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All Open MSME tools</a></li>
+        </ul>
+
+        <div class="note">Free and open source under the MIT licence. Runs entirely in your browser; your figures stay on this device. Report a problem or send a correction on the repository.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/tier.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

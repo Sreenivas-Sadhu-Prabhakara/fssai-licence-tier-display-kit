@@ -1,0 +1,6 @@
+{
+  "name": "fssai-licence-tier-display-kit",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
