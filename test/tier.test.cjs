@@ -6,7 +6,7 @@ const R = require("../assets/rules.js");
 
 /* ---------------------------------------------------------------------------------------
    Test fixture. These figures are INVENTED FOR THE TESTS and are not FSSAI thresholds —
-   the shipped data file deliberately carries none (see the guard tests at the bottom).
+   the shipped criteria are blank (see the guard tests at the bottom).
    Registration up to and including Rs 5,00,000; State up to and including Rs 50,00,000;
    above that, Central. Capacity: up to 100 units Registration, up to 1000 State, then Central.
    --------------------------------------------------------------------------------------- */
@@ -283,12 +283,114 @@ test("an unsourced checklist item never counts as a sourced pass", () => {
   assert.equal(empty.yes, 0);
 });
 
+/* ---- the FSSAI rules in force from 1 April 2026 --------------------------------------- */
+
+/* The shipped rules with the published limits filled in and confirmed, as a user has them. */
+function shipped(activityId, turnover, over) {
+  const criteria = JSON.parse(JSON.stringify(R.CRITERIA));
+  criteria[0].bands.forEach((b, i) => { b.upTo = R.CURRENT.turnover[i]; });
+  Object.assign(criteria[0], { source: R.CURRENT.source, effectiveDate: R.CURRENT.effectiveDate, verified: true }, over || {});
+  return T.determine({
+    activityId, values: { turnover }, triggersOn: {}, activities: R.ACTIVITIES, criteria, triggers: [],
+    current: R.CURRENT, kindSource: R.KIND_SOURCE
+  });
+}
+const CRORE_1_5 = "15000000", OVER_1_5 = "15000000.01", CRORE_50 = "500000000", OVER_50 = "500000000.01";
+
+test("the published limits: 1.5 crore and 50 crore, each inclusive", () => {
+  assert.equal(shipped("restaurant", "3000000").tier, "registration", "above the old twelve lakh limit");
+  assert.equal(shipped("restaurant", CRORE_1_5).tier, "registration");
+  assert.equal(shipped("restaurant", OVER_1_5).tier, "state");
+  assert.equal(shipped("restaurant", "300000000").tier, "state", "above the old twenty crore limit");
+  assert.equal(shipped("restaurant", CRORE_50).tier, "state");
+  assert.equal(shipped("restaurant", OVER_50).tier, "central");
+  assert.equal(shipped("restaurant", CRORE_50).status, "determined");
+});
+
+test("a caterer is never told Registration is enough", () => {
+  const small = shipped("caterer", "100000");
+  assert.equal(small.tier, "state");
+  assert.equal(small.status, "determined");
+  assert.deepEqual(small.decisive, ["kind"]);
+  assert.match(T.reason(small), /State Licence is the lowest tier/);
+  assert.equal(shipped("caterer", CRORE_50).tier, "state");
+  assert.equal(shipped("caterer", OVER_50).tier, "central");
+});
+
+test("dairies, makers and slaughterhouses are answered from turnover alone", () => {
+  for (const id of ["dairy-unit", "manufacturer", "slaughterhouse"]) {
+    assert.equal(shipped(id, CRORE_1_5).tier, "registration", id);
+    assert.equal(shipped(id, OVER_1_5).tier, "state", id);
+    assert.equal(shipped(id, OVER_50).tier, "central", id);
+    assert.equal(shipped(id, OVER_1_5).status, "determined", id);
+  }
+});
+
+test("where the official list is open, the verdict stays a draft and says so", () => {
+  for (const [id, turnover, status] of [
+    ["mill", CRORE_1_5, "draft"], ["mill", OVER_1_5, "determined"], ["mill", OVER_50, "determined"],
+    ["hotel-star", CRORE_1_5, "draft"], ["hotel-star", OVER_1_5, "determined"], ["hotel-star", OVER_50, "draft"],
+    ["canteen", OVER_1_5, "determined"], ["canteen", OVER_50, "draft"],
+    ["homestay-kitchen", OVER_50, "draft"], ["hotel", OVER_50, "draft"]
+  ]) {
+    const v = shipped(id, turnover);
+    assert.equal(v.tier, "state", id + " at " + turnover);
+    assert.equal(v.status, status, id + " at " + turnover);
+    if (status === "draft") {
+      assert.equal(v.statusLabel, "DRAFT — confirm on FoSCoS");
+      assert.ok(v.gaps.some((g) => /Confirm on FoSCoS/.test(g)));
+    }
+  }
+  assert.equal(shipped("canteen", CRORE_1_5).tier, "registration");
+  assert.equal(shipped("hotel", CRORE_1_5).tier, "registration");
+});
+
+test("a five star hotel is Central at any turnover, and even before one is entered", () => {
+  assert.equal(shipped("hotel-five", "1").tier, "central");
+  assert.equal(shipped("hotel-five", "").tier, "central");
+  assert.equal(shipped("caterer", "").tier, null, "a lowest tier alone is not an answer");
+});
+
+test("limits saved from before 1 April 2026 still decide, but as an out-of-date draft", () => {
+  const old = { bands: [{ upTo: 120000000, tier: "registration" }, { upTo: 20000000000, tier: "state" }], effectiveDate: "2020-10-01" };
+  const v = shipped("restaurant", "3000000", old);
+  assert.equal(v.tier, "state", "the saved figure is not changed silently");
+  assert.equal(v.status, "draft");
+  assert.equal(v.statusLabel, "DRAFT — saved limits out of date");
+  assert.ok(v.gaps.some((g) => /out of date/.test(g)));
+});
+
+test("which saved limits count as out of date", () => {
+  const c = (a, b, date) => ({ kind: "turnover", bands: [{ upTo: a }, { upTo: b }], effectiveDate: date });
+  const [lo, hi] = R.CURRENT.turnover;
+  assert.equal(T.isOutdated(c(lo, hi, ""), R.CURRENT), false, "the current limits");
+  assert.equal(T.isOutdated(c(RS(1200000), RS(200000000), "2026-12-01"), R.CURRENT), true, "the replaced limits, whatever date was typed");
+  assert.equal(T.isOutdated(c(RS(500000), hi, "2026-04-01"), R.CURRENT), true);
+  assert.equal(T.isOutdated(c(RS(20000000), hi, "2026-04-02"), R.CURRENT), false, "a later amendment is the user's to record");
+  assert.equal(T.isOutdated(c(null, null, ""), R.CURRENT), false, "blank is not out of date");
+});
+
+test("the board: no expiry date from 1 April 2026, the printed date before that", () => {
+  assert.equal(T.validUpTo("2026-04-01", "", R.NO_EXPIRY), R.NO_EXPIRY.text);
+  assert.equal(T.validUpTo("2026-03-31", "", R.NO_EXPIRY), "", "an older licence prints a date, so the board asks for it");
+  assert.equal(T.validUpTo("", "", R.NO_EXPIRY), "");
+  assert.equal(T.validUpTo("2024-01-01", "2028-12-31", R.NO_EXPIRY), "2028-12-31");
+  assert.equal(T.validUpTo("2026-04-01", "2031-03-31", R.NO_EXPIRY), "2031-03-31", "a date copied from the certificate is not overruled");
+});
+
+test("no capacity criterion ships, and the fee line names an annual fee", () => {
+  assert.deepEqual(R.CRITERIA.map((c) => c.id), ["turnover"]);
+  const fee = R.APPLY.find((i) => i.id === "a-fee");
+  assert.match(fee.text, /annual fee/);
+  assert.notEqual(fee.text, R.APPLY_FEE.before);
+});
+
 /* ---- guards on the shipped data file --------------------------------------------------
-   These fail the build if anyone ever seeds a threshold, or marks shipped data verified,
+   These fail the build if anyone ever fills in a threshold in advance, or marks shipped data verified,
    or flips the display board to "prescribed". That is the whole safety property of this tool.
    --------------------------------------------------------------------------------------- */
 
-test("the shipped data file carries no threshold figure and nothing verified", () => {
+test("the shipped criteria are blank and nothing is verified", () => {
   assert.ok(R.CRITERIA.length > 0);
   for (const c of R.CRITERIA) {
     assert.equal(c.verified, false, c.id + " must ship unverified");
@@ -345,7 +447,7 @@ test("every seeded hygiene and application item ships unsourced", () => {
   assert.match(R.APPLY_NOTE, /not the prescribed annexure/);
 });
 
-test("the data file asserts no fee, validity period, penalty or form number", () => {
+test("the data file asserts no fee amount, penalty or form number", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../assets/rules.js"), "utf8");
   const numbered = src.match(/\b(Rs\.?|₹)\s?\d|\bsection\s+\d|\bForm\s+[A-Z0-9]\b|\b\d+\s?(years?|months?)\b/gi);
   assert.equal(numbered, null, "found a figure that looks asserted: " + numbered);

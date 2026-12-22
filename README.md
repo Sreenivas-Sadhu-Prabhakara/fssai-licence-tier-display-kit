@@ -1,21 +1,24 @@
 # FSSAI licence tier &amp; display kit
 
 Work out which licence tier a food business needs — **Basic Registration**, a **State Licence**
-or a **Central Licence** — from turnover and capacity, with the rule and the numbers shown;
+or a **Central Licence** — from its kind and its turnover, with the rule and the numbers shown;
 then prepare the application checklist, a display board and a hygiene self-audit. Runs entirely
 in your browser. Part of the **Open MSME** family of free tools for micro and small businesses
 in **India and the Philippines**.
 
 Live tool: <https://sreenivas-sadhu-prabhakara.github.io/fssai-licence-tier-display-kit/>
 
+**Changed in December 2026.** FSSAI replaced the rules on 10 March and 1 April 2026: higher
+turnover limits, no more daily capacity limits, and no expiry date. See
+[If you used an earlier version](#if-you-used-an-earlier-version).
+
 ## Read this first
 
 This tool's whole output is a statement about which licence someone must hold, so it is built
 to refuse to guess:
 
-- **It ships no threshold figures at all.** The turnover and capacity figures that decide the
-  tier have been amended more than once. Rather than print a remembered number with a warning
-  next to it, this tool ships them blank. You enter each figure from the current regulation.
+- **The limits start blank.** One button fills in the turnover limits of the FSSAI order of
+  13 March 2026, with its source and date. If they are amended later, you type the new ones.
 - **The unverified state is structurally blocking.** A figure counts only once you have
   recorded where it came from and the date it took effect, and ticked the confirmation — and
   the tick is refused until all three are there. Until then the verdict is stamped
@@ -27,15 +30,15 @@ to refuse to guess:
 
 ## What it does
 
-1. **Licence tier.** Enter your kind of business, your annual turnover and your handling or
-   production capacity. Each criterion you loaded is compared against its band, and **the
-   highest tier any criterion requires is the one you need**. Every verdict shows, for each
-   criterion: what you entered, the threshold it was compared against, which tier that gives,
-   and where that threshold came from — with the **decisive** criterion marked, because that is
-   the figure you have to watch.
+1. **Licence tier.** Enter your kind of business and your annual turnover. Turnover is compared
+   against the limits you confirmed, then the rule for your kind of business applies: **a caterer
+   needs at least a State Licence, however small**. **The highest tier any of them requires is
+   the one you need.** Every verdict shows what you entered, what it was compared against, which
+   tier that gives and where the rule came from, with the **decisive** one marked. Where the
+   official list can be read more than one way, the verdict stays a draft.
 2. **Conditions that force a tier.** Some food businesses need a Central Licence whatever their
-   turnover. This tool ships none of those conditions (an incomplete list would read as a clean
-   bill); you add the ones that apply to you, with their source. An empty list is reported in
+   turnover. The tool names the ones on the official list and ticks none for you; you add the ones
+   that apply to you, with their source. An empty list is reported in
    every verdict as *unchecked*, never as clear.
 3. **Application checklist.** A working list of documents, filtered to the tier that came out,
    each item editable and each marked unverified until you record what it comes from.
@@ -44,7 +47,8 @@ to refuse to guess:
    the summary always states how many items are unverified, so a full-looking score cannot be
    mistaken for a clean inspection.
 5. **Display board.** An A4 board with the licence particulars you type in — see the warning
-   below.
+   below. For a licence valid from 1 April 2026 or later, with no printed end date, it says
+   "No expiry date".
 6. **Export / import.** Your figures, sources, confirmations, answers and board text are saved
    in this browser only. Export them as JSON to keep a copy or hand a verified set to another
    branch. Nothing is ever sent anywhere.
@@ -72,10 +76,25 @@ need to know which door to knock on.
 | Rule | What this tool does with it |
 |---|---|
 | **Food Safety and Standards Act, 2006** | Named as the Act under which food businesses in India are registered or licensed. No section number is cited and none is invented. |
-| **Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011** | The source of the three-tier structure — registration, State licence, Central licence. The tier **names** are taken from it; **every figure that decides between them is left blank for you to load**, with its source and effective date. |
+| **Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011** | The source of the three-tier structure — registration, State licence, Central licence. As amended on 10 March 2026. |
+| Turnover limits: Registration up to ₹1.5 crore, State Licence up to ₹50 crore, Central above. For applications from 1 April 2026. | Filled in on request, then confirmed by you. [FSSAI order, 13 March 2026](https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf). |
+| Limits until 31 March 2026: ₹12 lakh and ₹20 crore, with daily capacity limits. | Used only to recognise figures you saved earlier. Replaced by the same order, paragraph 4. |
+| Kinds of business with their own rule: caterers, star hotels, mills, canteens, guest houses. | Applied by kind. [FoSCoS kind of business list, updated 1 April 2026](https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf). |
+| No expiry date for a licence issued on or after 1 April 2026; annual fee for any number of years at once. | Shown on the board and in the checklist. [FSSAI FAQ, 27 March 2026](https://www.fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf), questions 4, 5 and 12. |
+| Suspension for a missed annual fee or return, and surrender within 30 days of closing: regulation 2.1.7, from 10 March 2026. | Explained on the page. [Gazette text](https://taxguru.in/?p=1031206). |
+| Annual return by 31 May, for licence holders who make, repack, relabel or import. | Mentioned on the page. [Secondary source](https://www.compliancecalendar.in/learn/fssai-annual-return-for-manufacturers); the FSSAI order was not read. |
 | Hygienic and sanitary practices in the schedules to those regulations | **Not reproduced.** The self-audit is this tool's own working checklist and says so; replace each item with the requirement that applies to you and record where you read it. |
 | The prescribed licence display | **Not reproduced.** See above. |
-| Fees, validity periods, penalties, form numbers, section numbers, category names | **None are stated.** Where one is needed it is a field you fill in. |
+| Fee amounts, penalties, form numbers | **None are stated.** Where one is needed it is a field you fill in. |
+
+## If you used an earlier version
+
+Everything you saved in this browser, or exported, still opens and is not changed. If it holds
+something the 2026 rules overtook, a box at the top names it: turnover limits recorded before
+1 April 2026, daily capacity limits, or the old wording of the fee line. The tier still follows
+your saved turnover limits, but it is marked as a draft. Saved capacity limits are no longer
+compared. **Take the current rules** replaces what the box names in one step; you then confirm
+the new limits as before. Dates on a saved board stay as you typed them.
 
 ## Install and run
 
@@ -94,9 +113,10 @@ node --test
 ```
 
 The tests cover the engine — boundary behaviour, exact paise arithmetic, two criteria
-disagreeing, an activity with no rule loaded, the DRAFT gate — and also **guard the shipped
-data file**: they fail the build if anyone ever seeds a threshold figure, marks shipped data
-verified, or flips the display board to "prescribed".
+disagreeing, the rules by kind of business, an activity with no rule loaded, the DRAFT gate,
+figures saved before the change — and also **guard the shipped data file**: they fail the build
+if anyone fills in a limit in advance, marks shipped data verified, or flips the display board
+to "prescribed".
 
 ## How the tier is decided
 
@@ -104,23 +124,26 @@ A band is written as **"up to and including X"**. A regulation worded "exceeding
 same X, so there is no inclusive-or-exclusive guess to make: a turnover exactly equal to X sits
 in the lower band and one paisa more crosses into the next.
 
-Where more than one criterion applies, the **highest** tier any of them requires wins, and the
-verdict names which one was decisive.
+Where more than one rule applies, the **highest** tier any of them requires wins, and the
+verdict names which one was decisive. Canteens, guest houses, hotels below five stars and mills
+have no Central Licence for size on the official list, so turnover alone takes them no higher
+than a State Licence.
 
-Money is held as an exact whole number of **paise** and capacity to three decimal places of
-whatever unit you write in — parsed by string surgery, never by binary floating point — so a
+Money is held as an exact whole number of **paise** — parsed by string surgery, never by binary floating point — so a
 comparison against a threshold never turns on a rounding artefact.
 
 ## Scope and accuracy — what it does NOT do
 
-- It does not know any threshold until you load one, and will not infer one.
-- It has **no criteria for dairy units, manufacturers or slaughterhouses**, which the
-  regulations treat with their own capacity criteria. Choosing one of those says so and
-  refuses to answer, rather than falling back on the catering figures.
+- It gives no tier until the limits are loaded, and only a draft until you confirm them.
+- It leaves these open and asks you to confirm on FoSCoS: a mill or a one to four star hotel with
+  turnover up to ₹1.5 crore, and a canteen, guest house or hotel above ₹50 crore.
+- It has no rule for "Something else". Look up your kind of business on the official list.
+- Whether an older licence needs one last renewal on its printed date, and on what day the annual
+  fee falls due, was not found in an official text. The page says so.
 - It does not reproduce the prescribed display board, the hygiene schedules, or any prescribed
   application annexure.
-- It states no fee, no validity period and no penalty, and invents no form number, section
-  number or licence-category name.
+- It states no fee amount and no penalty, and invents no form number, section number or
+  licence-category name.
 - It does not apply for anything, submit anything, or talk to any FSSAI system. There are no
   outbound network calls of any kind.
 - It is a working aid, not a legal opinion. Confirm the tier with your licensing authority or
@@ -135,12 +158,12 @@ profile, or to a JSON file you export, can read what you entered.
 
 ## Related Open MSME tools
 
-- [Food permit &amp; licence renewal tracker](https://sreenivas-sadhu-prabhakara.github.io/food-permit-license-renewal-tracker/) — once you hold the licence, track its expiry and renewal window.
+- [Food permit &amp; licence renewal tracker](https://sreenivas-sadhu-prabhakara.github.io/food-permit-license-renewal-tracker/) — once you hold the licence, keep its annual fee and other permit dates in view.
+- [FSSAI License Navigator](https://sreenivas-sadhu-prabhakara.github.io/fssai-license-navigator/) — tier, fee and documents for every kind of food business.
 - [Nutrition panel builder](https://sreenivas-sadhu-prabhakara.github.io/nutrition-panel-builder/) — for packaged food, the nutrition information panel.
 - [All Open MSME tools](https://sreenivas-sadhu-prabhakara.github.io/openmsme/)
 
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Corrections to the wording, the engine or the checklists are
-welcome; corrections that add a threshold figure to the shipped data file will be declined, by
-design.
+welcome. The limits stay blank until the user asks for them, by design.

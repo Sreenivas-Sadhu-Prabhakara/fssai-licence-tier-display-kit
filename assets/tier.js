@@ -1,9 +1,9 @@
 /* fssai-licence-tier-display-kit — the engine. Pure functions: no DOM, no storage, no network.
  *
  * It decides nothing on its own. Every figure it compares against comes from rules.js, which
- * ships blank, and a figure counts only once the operator has recorded a source and an
+ * ships blank or on request fills in the published limits, and a figure counts only once the operator has recorded a source and an
  * effective date for it and confirmed it. Until then the verdict is stamped DRAFT and is not
- * a determination. Money and capacity are integers in minor units — never binary floats.
+ * a determination. Money is an integer number of paise — never binary floats.
  *
  * Loaded as a browser global (window.Tier) and as a CommonJS module for node --test.
  */
@@ -18,7 +18,7 @@
 
   /* ---- exact decimal parsing -------------------------------------------------------- */
 
-  /* Text -> integer minor units (paise for money at dp 2, thousandths for capacity at dp 3).
+  /* Text -> integer minor units (paise for money at dp 2).
      String surgery only, so 12,00,000.07 is exactly 120000007 paise and never 120000006.99…
      Returns {minor, empty, error}; exactly one of minor / empty / error is meaningful. */
   function parseMinor(text, dp) {
@@ -118,16 +118,37 @@
     return null;
   }
 
+  /* The figures and dates that make a saved criterion out of date: the limits FSSAI replaced,
+     or any other limits recorded as taking effect no later than the current ones. A later
+     effective date is left alone, because it can be a newer amendment than this tool knows. */
+  function isCurrent(criterion, current) {
+    return isLoaded(criterion) && criterion.bands.every(function (b, i) { return b.upTo === current.turnover[i]; });
+  }
+
+  function isOutdated(criterion, current) {
+    if (!current || criterion.kind !== "turnover" || !isLoaded(criterion) || isCurrent(criterion, current)) return false;
+    return criterion.bands.some(function (b, i) { return b.upTo === current.before[i]; }) ||
+      String(criterion.effectiveDate || "") <= current.effectiveDate;
+  }
+
+  /* What a board says after "Valid up to". A date copied from the certificate is shown as it
+     is. Without one, a licence that starts on or after `noExpiry.from` has no expiry date. */
+  function validUpTo(validFrom, validTo, noExpiry) {
+    if (validTo) return validTo;
+    return validFrom && validFrom >= noExpiry.from ? noExpiry.text : "";
+  }
+
   /* ---- the verdict ------------------------------------------------------------------ */
 
   /* input = {
        activityId, values: {<criterionId>: "<text>"}, triggersOn: {<triggerId>: true},
-       activities, criteria, triggers
+       activities, criteria, triggers, current, kindSource
      }
      Returns a verdict whose status is one of:
        "none"       nothing to go on — show no tier at all
        "blocked"    something failed and the tool will not answer (bad input, no rule loaded)
-       "draft"      a tier follows from the figures, but a figure is unverified
+       "draft"      a tier follows from the figures, but a figure is unverified or out of
+                    date, or the official list leaves the point open
        "determined" every figure the answer rests on is sourced, dated and confirmed  */
   function determine(input) {
     var activities = input.activities || [];
@@ -138,7 +159,7 @@
 
     var v = {
       status: "none", tier: null, tierLabel: null, statusLabel: "",
-      activity: null, lines: [], gaps: [], errors: [], unverified: [], decisive: []
+      activity: null, lines: [], gaps: [], errors: [], unverified: [], outdated: [], open: [], decisive: []
     };
 
     var activity = null;
@@ -157,7 +178,7 @@
       v.errors.push(
         "This tool has no criteria loaded for “" + activity.label + "”." +
         (activity.why ? " " + activity.why : "") +
-        " It will not fall back to another activity's figures: read the criterion for your kind of business off the regulation."
+        " It will not fall back to another activity's figures: read the criterion for your kind of business off the official list."
       );
       return v;
     }
@@ -215,6 +236,17 @@
       line.comparedTo = b.comparedTo;
       line.state = "compared";
       if (!line.verified) v.unverified.push(c.label);
+      if (isOutdated(c, input.current)) {
+        v.outdated.push(c.label);
+        v.gaps.push("The " + c.label.toLowerCase() + " limits you saved are out of date. FSSAI replaced them from 1 April 2026.");
+      }
+      var cap = activity.cap;
+      if (cap && rankOf(line.tier) > rankOf(cap.tier)) {
+        line.tier = cap.tier;
+        line.tierLabel = labelOf(cap.tier);
+        v.gaps.push(cap.text);
+        if (cap.open) v.open.push(cap.text);
+      }
       v.lines.push(line);
       contributors.push(line);
     });
@@ -240,10 +272,31 @@
       contributors.push(line);
     });
 
+    /* The lowest tier for this kind of business. It waits for a turnover to be compared, so
+       that "at least a State Licence" is never shown as the whole answer — except when it is
+       already the highest tier there is. */
+    var floor = activity.floor;
+    if (floor && (contributors.length > 0 || floor.tier === "central")) {
+      var ks = input.kindSource || {};
+      if (floor.open && contributors.every(function (l) { return rankOf(l.tier) < rankOf(floor.tier); })) {
+        v.gaps.push(floor.text);
+        v.open.push(floor.text);
+      }
+      var rule = {
+        criterionId: "kind", label: "Kind of business", kind: "rule", unit: "",
+        enteredText: "", entered: null, enteredShown: activity.label,
+        tier: floor.tier, tierLabel: labelOf(floor.tier), comparedTo: "lowest tier for this kind",
+        text: floor.text, decisive: false, verified: true,
+        source: ks.source || "", effectiveDate: ks.effectiveDate || "", loaded: true, state: "compared"
+      };
+      v.lines.push(rule);
+      contributors.push(rule);
+    }
+
     if (triggers.length === 0) {
       v.gaps.push(
         "No activity-based triggers are loaded. Some food businesses need a Central Licence " +
-        "whatever their turnover; this tool ships none of those conditions, so an empty list here " +
+        "whatever their turnover. You have added none of those conditions, so an empty list here " +
         "means unchecked, not clear."
       );
     }
@@ -272,6 +325,12 @@
     if (unverifiedContributors.length > 0) {
       v.status = "draft";
       v.statusLabel = "DRAFT — thresholds not verified";
+    } else if (v.outdated.length > 0) {
+      v.status = "draft";
+      v.statusLabel = "DRAFT — saved limits out of date";
+    } else if (v.open.length > 0) {
+      v.status = "draft";
+      v.statusLabel = "DRAFT — confirm on FoSCoS";
     } else {
       v.status = "determined";
       v.statusLabel = "Tier from the figures you verified";
@@ -284,6 +343,7 @@
     if (verdict.status === "none" || verdict.status === "blocked" || !verdict.tier) return "";
     var d = verdict.lines.filter(function (l) { return l.decisive; });
     return d.map(function (l) {
+      if (l.kind === "rule") return "the kind of business is “" + l.enteredShown + "”, for which " + labelOf(l.tier) + " is the lowest tier";
       return l.kind === "activity"
         ? l.label + " applies, which this tool has recorded as requiring " + labelOf(l.tier)
         : l.label + " of " + l.enteredShown + " is " + l.comparedTo + ", which this tool has recorded as " + labelOf(l.tier);
@@ -315,6 +375,7 @@
     groupIndian: groupIndian, formatValue: formatValue,
     isLoaded: isLoaded, isVerified: isVerified, verifyErrors: verifyErrors,
     bandFor: bandFor, bandOrderError: bandOrderError,
+    isCurrent: isCurrent, isOutdated: isOutdated, validUpTo: validUpTo,
     determine: determine, reason: reason, auditSummary: auditSummary
   };
   if (typeof module === "object" && module.exports) module.exports = api;

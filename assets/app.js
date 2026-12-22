@@ -21,7 +21,7 @@
       v: Rules.DATA_VERSION,
       activityId: "",
       fbo: "",
-      values: { turnover: "", capacity: "" },
+      values: { turnover: "" },
       criteria: clone(Rules.CRITERIA),
       triggers: [],
       triggersOn: {},
@@ -55,6 +55,61 @@
   function answersOf(which) { return which === "apply" ? S.applyAnswers : S.hygieneAnswers; }
   function item(which, id) { return listOf(which).filter(function (i) { return i.id === id; })[0]; }
 
+  /* ---- rules that changed after something was saved ------------------------------------ */
+
+  /* Saved state is never rewritten on load. Criteria this version has no rule for (the daily
+     capacity limits of earlier versions) stay in the saved data and are not compared. */
+  function knownCriteria() {
+    return S.criteria.filter(function (c) { return Rules.CRITERIA.some(function (r) { return r.id === c.id; }); });
+  }
+  function retiredCriteria() {
+    return S.criteria.filter(function (c) {
+      return knownCriteria().indexOf(c) < 0 && (c.bands.some(function (b) { return b.upTo != null; }) || S.values[c.id]);
+    });
+  }
+  function oldFeeItem() {
+    return S.apply.filter(function (i) { return i.id === "a-fee" && i.text === Rules.APPLY_FEE.before; })[0];
+  }
+  function figures(c) {
+    return c.bands.map(function (b) { return b.upTo == null ? "blank" : Tier.formatValue(b.upTo, c); }).join(" and ");
+  }
+  function currentFigures() { return Rules.CURRENT.turnover.map(Tier.formatINR).join(" and "); }
+
+  function renderLawNotice() {
+    var out = [];
+    knownCriteria().forEach(function (c) {
+      if (Tier.isOutdated(c, Rules.CURRENT)) {
+        out.push("Your saved " + c.label.toLowerCase() + " limits (" + figures(c) + ") are out of date: since 1 April 2026 they are " +
+          currentFigures() + ". The tier still uses your saved figures.");
+      }
+    });
+    retiredCriteria().forEach(function (c) {
+      out.push("Your saved capacity limits (" + figures(c) + ") are no longer used: since 1 April 2026 capacity does not decide the tier.");
+    });
+    if (oldFeeItem()) out.push("Your saved application checklist still speaks of a fee for “the period applied for”: since 1 April 2026 the fee is an annual one.");
+    $("law-notice").hidden = out.length === 0;
+    $("law-notice-list").innerHTML = out.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+  }
+
+  function fillLimits(c) {
+    c.bands.forEach(function (b, i) { b.upTo = Rules.CURRENT.turnover[i]; });
+    c.source = Rules.CURRENT.source;
+    c.effectiveDate = Rules.CURRENT.effectiveDate;
+    c.verified = false;
+  }
+
+  /* One action takes everything the notice names, and nothing else. The new limits still have
+     to be confirmed. */
+  function takeCurrent() {
+    knownCriteria().forEach(function (c) { if (Tier.isOutdated(c, Rules.CURRENT)) fillLimits(c); });
+    S.criteria = knownCriteria();
+    delete S.values.capacity;
+    var fee = oldFeeItem();
+    if (fee) fee.text = Rules.APPLY_FEE.text;
+    save();
+    renderAll();
+  }
+
   /* ---- 1 · business ------------------------------------------------------------------ */
 
   /* Options are built once: rebuilding a <select> while handling its own change event
@@ -70,7 +125,7 @@
   function renderActivityNote() {
     var a = Rules.ACTIVITIES.filter(function (x) { return x.id === S.activityId; })[0];
     $("activity-note").innerHTML = !a ? "" : a.ruleset
-      ? "This tool compares the <b>" + esc(a.ruleset) + "</b> criteria below for this kind of business."
+      ? esc([a.floor && a.floor.text, a.note].filter(Boolean).join(" ") || "Turnover decides the tier for this kind of business.")
       : '<b class="bad-text">No criteria are loaded for this kind of business.</b> ' + esc(a.why || "");
     $("activity-note").className = a && !a.ruleset ? "fine warn" : "fine";
   }
@@ -84,16 +139,16 @@
 
   function renderCriteria() {
     var out = [];
-    S.criteria.forEach(function (c) {
+    knownCriteria().forEach(function (c) {
       var verified = Tier.isVerified(c);
       out.push('<div class="crit" data-crit="' + esc(c.id) + '">');
       out.push('<div class="crit-head"><h3>' + esc(c.label) + "</h3>" +
         '<span class="chip ' + (verified ? "ok" : "bad") + '">' + (verified ? "confirmed" : "unverified") + "</span></div>");
-      if (c.kind === "capacity") {
-        out.push('<div class="field"><label for="unit-' + esc(c.id) + '">Unit the regulation uses for your business ' +
-          '<span class="hint">e.g. meals per day, kg per day, litres per day</span></label>' +
-          '<input type="text" id="unit-' + esc(c.id) + '" data-c="' + esc(c.id) + '" data-f="unit" maxlength="40" value="' + esc(c.unit) + '"></div>');
-      }
+      out.push('<div class="btnrow tight" data-fill-row="' + esc(c.id) + '"' + (Tier.isCurrent(c, Rules.CURRENT) ? " hidden" : "") + '>' +
+        '<button class="btn ghost" type="button" data-fill="' + esc(c.id) + '">Fill in FSSAI’s limits from 1 April 2026</button></div>');
+      out.push('<p class="fine">In force since 1 April 2026: Registration up to and including ' + esc(Tier.formatINR(Rules.CURRENT.turnover[0])) +
+        ", State Licence up to and including " + esc(Tier.formatINR(Rules.CURRENT.turnover[1])) + ', Central Licence above. <a href="' + esc(Rules.CURRENT.url) + '">' +
+        esc(Rules.CURRENT.source) + "</a>.</p>");
       c.bands.forEach(function (b, i) {
         var shown = b.upTo == null ? "" : Tier.formatMinor(b.upTo, c.dp);
         out.push('<div class="field"><label for="band-' + esc(c.id) + "-" + i + '">' +
@@ -131,6 +186,8 @@
       if (errs.length && c.verified) { c.verified = false; box.checked = false; }
     }
     if (hint) hint.textContent = confirmHint(c);
+    var fill = document.querySelector('[data-fill-row="' + id + '"]');
+    if (fill) fill.hidden = Tier.isCurrent(c, Rules.CURRENT);
     var chip = document.querySelector('[data-crit="' + id + '"] .chip');
     if (chip) {
       var ok = Tier.isVerified(c);
@@ -142,7 +199,7 @@
   /* ---- activity triggers -------------------------------------------------------------- */
 
   function renderTriggers() {
-    $("trigger-note").textContent = Rules.TRIGGER_NOTE;
+    $("trigger-note").innerHTML = esc(Rules.TRIGGER_NOTE) + ' <a href="' + esc(Rules.KIND_SOURCE.url) + '">Open the list</a>.';
     if (S.triggers.length === 0) {
       $("triggers").innerHTML = '<p class="fine">None added. An empty list is reported as <b>unchecked</b> in the verdict, not as clear.</p>';
       return;
@@ -246,23 +303,33 @@
     $("board-warning").innerHTML = "<strong>" + esc(Rules.BOARD.stamp) + ".</strong> " + esc(Rules.BOARD.disclaimer);
     var out = [];
     Rules.BOARD.fields.forEach(function (f) {
-      if (f.derived) return;
       var v = esc(S.board[f.id] || "");
+      var hint = f.hint ? '<p class="fine">' + esc(f.hint) + "</p>" : "";
+      if (f.derived) {
+        out.push('<div class="field"><label for="b-' + esc(f.id) + '">' + esc(f.label) + '</label><select id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '">' +
+          '<option value="">as worked out above</option>' +
+          Rules.TIER_ORDER.map(function (id) {
+            return '<option value="' + esc(id) + '"' + (S.board[f.id] === id ? " selected" : "") + ">" + esc(Rules.TIERS[id].label) + "</option>";
+          }).join("") + "</select>" + hint + "</div>");
+        return;
+      }
       out.push('<div class="field' + (f.multiline ? " wide" : "") + '"><label for="b-' + esc(f.id) + '">' + esc(f.label) +
         (f.required ? ' <span class="hint">required on the board</span>' : "") + "</label>" +
         (f.multiline
           ? '<textarea id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '" rows="2" maxlength="300">' + v + "</textarea>"
           : '<input type="' + (f.date ? "date" : "text") + '" id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '" maxlength="120" value="' + v + '">') +
-        "</div>");
+        hint + "</div>");
     });
     $("board-fields").innerHTML = out.join("");
   }
 
   function boardValue(f) {
     if (f.id === "fbo" && !S.board.fbo) return S.fbo || "";
+    if (f.id === "validTo") return Tier.validUpTo(S.board.validFrom, S.board.validTo, Rules.NO_EXPIRY);
     if (f.derived && f.id === "tier") {
+      if (S.board.tier) return Tier.labelOf(S.board.tier);
       if (!lastVerdict || !lastVerdict.tier) return "";
-      return Tier.labelOf(lastVerdict.tier) + (lastVerdict.status === "draft" ? " (DRAFT — thresholds not verified)" : "");
+      return Tier.labelOf(lastVerdict.tier) + (lastVerdict.status === "draft" ? " (" + lastVerdict.statusLabel + ")" : "");
     }
     return S.board[f.id] || "";
   }
@@ -292,22 +359,27 @@
       values: S.values,
       triggersOn: S.triggersOn,
       activities: Rules.ACTIVITIES,
-      criteria: S.criteria,
-      triggers: S.triggers
+      criteria: knownCriteria(),
+      triggers: S.triggers,
+      current: Rules.CURRENT,
+      kindSource: Rules.KIND_SOURCE
     });
     lastVerdict = v;
+    renderLawNotice();
 
     $("verdict").setAttribute("data-status", v.status);
     $("v-status").textContent = v.statusLabel;
     $("v-tier").textContent = v.tier ? Tier.labelOf(v.tier) : (v.status === "blocked" ? "Cannot say" : "—");
     var why = Tier.reason(v);
     $("v-reason").innerHTML = why
-      ? "Because " + esc(why) + (v.status === "draft" ? " <b>These figures are not confirmed, so this is a draft, not a determination.</b>" : "")
+      ? "Because " + esc(why) + (v.status === "draft" ? (v.unverified.length
+        ? " <b>These figures are not confirmed, so this is a draft, not a determination.</b>"
+        : " <b>This is a draft, not a determination. See below.</b>") : "")
       : (v.status === "blocked" ? "This tool will not answer. See below." : "Choose your kind of business and enter a turnover.");
 
     var msgs = [];
     if (v.errors.length) msgs.push('<div class="note bad"><ul><li>' + v.errors.map(esc).join("</li><li>") + "</li></ul></div>");
-    if (v.gaps.length) msgs.push('<div class="note"><b>Not checked:</b><ul><li>' + v.gaps.map(esc).join("</li><li>") + "</li></ul></div>");
+    if (v.gaps.length) msgs.push('<div class="note"><b>Check before you rely on this:</b><ul><li>' + v.gaps.map(esc).join("</li><li>") + "</li></ul></div>");
     $("v-msgs").innerHTML = msgs.join("");
 
     var rows = v.lines.map(function (l) {
@@ -341,7 +413,6 @@
     if (!c) return;
     var f = el.getAttribute("data-f");
     if (f === "verified") { c.verified = el.checked; }
-    else if (f === "unit") { c.unit = el.value; }
     else if (f === "source" || f === "effectiveDate") { c[f] = el.value; }
     else if (/^band\d+$/.test(f)) {
       var i = Number(f.slice(4));
@@ -351,7 +422,6 @@
       el.title = p.error || "";
     }
     refreshConfirm(c.id);
-    if (f === "unit") $("cap-unit-hint").textContent = c.unit ? "in " + c.unit : "per day";
   }
 
   function onTriggerField(el) {
@@ -380,7 +450,6 @@
     if (el === $("activity")) { S.activityId = el.value; renderActivityNote(); }
     else if (el === $("fbo-name")) { S.fbo = el.value; renderBoard(); }
     else if (el === $("v-turnover")) S.values.turnover = el.value;
-    else if (el === $("v-capacity")) S.values.capacity = el.value;
     else if (el.hasAttribute("data-c")) onCriterionField(el);
     else if (el.hasAttribute("data-t")) onTriggerField(el);
     else if (el.hasAttribute("data-i")) onItemField(el);
@@ -408,6 +477,8 @@
   document.addEventListener("click", function (e) {
     var el = e.target;
     if (!el || !el.getAttribute) return;
+    var fillId = el.getAttribute("data-fill");
+    if (fillId) { fillLimits(criterion(fillId)); save(); renderAll(); return; }
     var delT = el.getAttribute("data-del-t");
     if (delT) {
       S.triggers = S.triggers.filter(function (t) { return t.id !== delT; });
@@ -426,6 +497,7 @@
 
   function uid(p) { return p + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36); }
 
+  $("take-current").addEventListener("click", takeCurrent);
   $("add-trigger").addEventListener("click", function () {
     S.triggers.push({ id: uid("t"), label: "", tier: null, source: "", effectiveDate: "", verified: false });
     save(); renderTriggers(); renderVerdict();
@@ -503,9 +575,6 @@
     renderBoard();
     $("fbo-name").value = S.fbo;
     $("v-turnover").value = S.values.turnover;
-    $("v-capacity").value = S.values.capacity;
-    var cap = criterion("capacity");
-    $("cap-unit-hint").textContent = cap && cap.unit ? "in " + cap.unit : "per day";
   }
 
   load();

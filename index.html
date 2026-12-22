@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
   <title>FSSAI licence tier &amp; display kit · Open MSME</title>
-  <meta name="description" content="Work out whether a catering or cloud-kitchen business needs Basic Registration, a State Licence or a Central Licence — from thresholds you load and verify yourself — with an application checklist, a working display board and a hygiene self-audit.">
+  <meta name="description" content="Work out whether a catering or cloud-kitchen business needs Basic Registration, a State Licence or a Central Licence — from its kind and its turnover, against limits you confirm yourself — with an application checklist, a working display board and a hygiene self-audit.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="FSSAI licence tier &amp; display kit · Open MSME">
-  <meta property="og:description" content="Licence tier from turnover and capacity, with the rule and the numbers shown. Thresholds are yours to load and verify; until you do, the verdict stays a draft.">
+  <meta property="og:description" content="Licence tier from the kind of business and its turnover, with the rule and the numbers shown. You confirm the limits; until you do, the verdict stays a draft.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
@@ -33,7 +33,7 @@
       <div class="wrap">
         <div class="eyebrow">Food service · India</div>
         <h1>FSSAI licence tier &amp; display kit</h1>
-        <p class="lede">Which tier does your kitchen need — Basic Registration, a State Licence or a Central Licence? This tool compares your turnover and capacity against thresholds <strong>you load from the current regulation</strong>, shows the rule and the numbers behind the answer, and helps you prepare the paperwork, the display board and a hygiene self-audit.</p>
+        <p class="lede">Which tier does your kitchen need — Basic Registration, a State Licence or a Central Licence? This tool compares your turnover against limits <strong>you check and confirm</strong>, applies the rule for your kind of business, shows the rule and the numbers behind the answer, and helps you prepare the paperwork, the display board and a hygiene self-audit.</p>
         <div class="who">
           <span class="pill">Caterers · cloud kitchens · homestay kitchens · hotel F&amp;B</span>
           <span class="pill reg">FSS Act, 2006</span>
@@ -44,12 +44,17 @@
 
     <div class="wrap">
       <div class="note bad" id="top-warning">
-        <strong>Read this first.</strong> Which licence you must hold is a legal question. This tool ships
-        <strong>no threshold figures at all</strong> — the turnover and capacity figures that decide the tier
-        have been amended more than once, and a confident wrong number here is exactly what makes a business
-        operate under the wrong licence. You enter each figure from the current regulation, record where you
-        got it, and confirm it. Until every figure the answer rests on is confirmed, the verdict is stamped
+        <strong>Read this first.</strong> Which licence you must hold is a legal question. The rules changed on
+        1 April 2026: the turnover limits went up and daily capacity no longer counts. The limits below
+        <strong>start blank</strong>. You can fill in FSSAI's published ones with one button, or type them from a
+        later amendment, and then confirm them. Until every figure the answer rests on is confirmed, the verdict is stamped
         <strong>DRAFT</strong> and is not a determination. This tool is not legal advice and makes nobody compliant.
+      </div>
+
+      <div class="note bad" id="law-notice" hidden>
+        <strong>Something you saved is out of date.</strong>
+        <ul id="law-notice-list"></ul>
+        <div class="btnrow tight"><button class="btn primary" id="take-current" type="button">Take the current rules</button></div>
       </div>
 
       <div class="cols calc">
@@ -66,17 +71,11 @@
             <input type="text" id="fbo-name" maxlength="120" autocomplete="off">
           </div>
 
-          <div class="row2">
-            <div class="field">
-              <label for="v-turnover">Annual turnover <span class="hint">last financial year, or your projection</span></label>
-              <div class="inp has-pre"><span class="pre">&#8377;</span><input type="text" id="v-turnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 1800000"></div>
-            </div>
-            <div class="field">
-              <label for="v-capacity">Capacity <span class="hint" id="cap-unit-hint">per day</span></label>
-              <input type="text" id="v-capacity" inputmode="decimal" autocomplete="off" placeholder="e.g. 400">
-            </div>
+          <div class="field">
+            <label for="v-turnover">Annual turnover <span class="hint">last financial year, or your projection</span></label>
+            <div class="inp has-pre"><span class="pre">&#8377;</span><input type="text" id="v-turnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 1800000"></div>
           </div>
-          <p class="fine">Turnover in rupees, to the paisa if you like — it is held as an exact integer number of paise, never a decimal that drifts. Leave a box empty if the criterion does not apply to you; an empty box is reported as a gap, never read as zero.</p>
+          <p class="fine">Turnover in rupees, to the paisa if you like — it is held as an exact integer number of paise, never a decimal that drifts. An empty box is reported as a gap, never read as zero.</p>
 
           <h2 class="sec">Conditions that force a tier</h2>
           <p class="fine warn" id="trigger-note"></p>
@@ -105,8 +104,8 @@
       </div>
 
       <section class="card" id="step-thresholds">
-        <h2>2 · Thresholds &mdash; load them, then confirm them</h2>
-        <p class="fine warn">Nothing below ships with a figure in it. Open the current <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> as amended, or the licensing authority's current notification, copy each figure in, write down which document and which amendment you took it from and the date it took effect, then tick the confirmation. The tick is refused until the figure, the source and the date are all there.</p>
+        <h2>2 · Turnover limits &mdash; load them, then confirm them</h2>
+        <p class="fine warn">The boxes below start empty. Fill in the limits FSSAI published for applications from 1 April 2026, or, if they have changed since, open the current <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> as amended, or the licensing authority's current notification, copy each figure in and write down where you took it from and the date it took effect. Then read the source and tick the confirmation. The tick is refused until the figure, the source and the date are all there.</p>
         <div id="criteria"></div>
         <div class="btnrow">
           <button class="btn ghost" id="export" type="button">Export my thresholds (JSON)</button>
@@ -158,24 +157,31 @@
 
       <section class="prose">
         <h2>How the tier is worked out</h2>
-        <p>The Food Safety and Standards Act, 2006 and the <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> made under it put every food business in one of three places: <strong>basic Registration</strong>, a <strong>State Licence</strong>, or a <strong>Central Licence</strong>. Which one you fall in depends on figures — turnover, handling or production capacity — and, for some kinds of business, on what you do regardless of size.</p>
-        <p>This tool holds the <em>shape</em> of that test and none of the numbers. You load the numbers. Then, for each criterion, it compares what you entered against the band you loaded and reports the tier that band gives. Where more than one criterion applies, <strong>the highest tier any of them requires is the one you need</strong> — so the tool shows every criterion it compared, and marks the one that was decisive, because that is the figure you have to watch.</p>
+        <p>The Food Safety and Standards Act, 2006 and the <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong> made under it put every food business in one of three places: <strong>basic Registration</strong>, a <strong>State Licence</strong>, or a <strong>Central Licence</strong>. Since 1 April 2026 your kind of business and its turnover decide which one. Daily capacity no longer counts.</p>
+        <p>Most kinds of business go by the turnover limits alone. Some have a lowest tier: <strong>a caterer needs at least a State Licence, however small</strong>. This tool compares your turnover against the limits you confirmed, then applies the rule for your kind of business and the conditions you added. Where more than one of them applies, <strong>the highest tier any of them requires is the one you need</strong> — so the tool shows each of them, and marks the one that was decisive. Where FSSAI's list can be read more than one way, the verdict stays a draft and asks you to confirm on FoSCoS.</p>
         <p>A band is written as "up to and including X". A regulation worded "exceeding X" gives the same X, so there is no inclusive-or-exclusive guess to make: a turnover exactly equal to X sits in the lower band, and one paisa more crosses into the next.</p>
-        <p>Money is held as an exact whole number of <strong>paise</strong> and capacity to three decimal places of whatever unit you write in, so a comparison against a threshold never turns on a rounding artefact.</p>
+        <p>Money is held as an exact whole number of <strong>paise</strong>, so a comparison against a threshold never turns on a rounding artefact.</p>
+
+        <h2>Once you hold the licence</h2>
+        <p>A licence or registration issued on or after 1 April 2026 has no expiry date and is not renewed. It stays valid until it is suspended, cancelled or surrendered. What can suspend it is a missed <strong>annual fee</strong>, or a missed <strong>annual return</strong> if you must file one (31 May, for licence holders who make, repack, relabel or import food). While it is suspended you may not do any food business. No FSSAI text we found says on what day the fee falls due, so check your account on FoSCoS. If you close, tell the authority in writing and surrender the licence within 30 days.</p>
+        <p>If your licence is older and prints a "valid up to" date, check its status and the fee due date on FoSCoS before that date. FSSAI says renewal is not required, but one adviser writes that an older licence needs one last renewal, and no FSSAI text settling this was found.</p>
+        <p>If your older licence is in a higher tier than the one you need now, you can move it on FoSCoS by a self-declaration: no fee, no approval, and the number stays the same.</p>
+        <p class="fine">Sources: <a href="https://taxguru.in/?p=1031206">gazette text of 10 March 2026, regulation 2.1.7</a>; <a href="https://www.fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf">FSSAI FAQ of 27 March 2026</a>; <a href="https://www.compliancecalendar.in/learn/fssai-annual-return-for-manufacturers">who files the annual return</a> (a secondary source).</p>
 
         <h2>What this tool will not do</h2>
         <ul>
-          <li><strong>It will not guess a threshold.</strong> With no figures loaded it shows no tier. With figures loaded but unconfirmed it stamps the verdict DRAFT and says which figure is unconfirmed.</li>
-          <li><strong>It will not answer for a business it has no criterion for.</strong> Dairy units, manufacturers and slaughterhouses have their own capacity criteria in the regulation; this tool does not carry them and says so instead of falling back on the catering figures.</li>
+          <li><strong>It will not decide on limits you have not confirmed.</strong> With no figures loaded it shows no tier. With figures loaded but unconfirmed it stamps the verdict DRAFT and says which figure is unconfirmed.</li>
+          <li><strong>It will not answer for a business it has no rule for.</strong> Choose "Something else" and it says so instead of falling back on another kind's limits.</li>
           <li><strong>It does not reproduce the prescribed display.</strong> The board in section 5 is this tool's own working layout. Check it against the current regulation before you put it on a wall.</li>
           <li><strong>It does not reproduce the hygiene schedules.</strong> Every item in the self-audit is this tool's own wording of general practice, marked unverified until you record the requirement it comes from.</li>
-          <li><strong>It states no fee, no validity period and no penalty</strong>, and invents no form number, section number or licence category name.</li>
+          <li><strong>It states no fee amount and no penalty</strong>, and invents no form number, section number or licence category name.</li>
           <li>It is not an application, not a filing, and not legal advice. It makes nobody compliant, certified or eligible.</li>
         </ul>
 
         <h2>Related Open MSME tools</h2>
         <ul>
-          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/food-permit-license-renewal-tracker/">Food permit &amp; licence renewal tracker</a> &mdash; once you hold the licence, track its expiry and the renewal window.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/food-permit-license-renewal-tracker/">Food permit &amp; licence renewal tracker</a> &mdash; once you hold the licence, keep its annual fee and other permit dates in view.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-license-navigator/">FSSAI License Navigator</a> &mdash; tier, fee and documents for every kind of food business.</li>
           <li><a href="https://sreenivas-sadhu-prabhakara.github.io/nutrition-panel-builder/">Nutrition panel builder</a> &mdash; for packaged food, the nutrition information panel.</li>
           <li><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All Open MSME tools</a></li>
         </ul>

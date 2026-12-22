@@ -1,10 +1,10 @@
 /* fssai-licence-tier-display-kit — THE data file.
  *
  * Every threshold, every board field and every checklist item this tool knows about lives
- * in this one file. Nothing numeric is shipped: the figures that decide the licence tier
- * have been amended more than once and are NOT stated here from memory. You load them from
- * the current regulation, with the source and the effective date, and confirm each one.
- * Until you do, the tool refuses to call its answer a determination (see tier.js).
+ * in this one file. The criteria ship blank. CURRENT holds the turnover limits FSSAI
+ * published, with the source and the effective date; they are used only when you press the
+ * button that fills them in, and count only once you confirm them. Until you do, the tool
+ * refuses to call its answer a determination (see tier.js).
  *
  * Loaded as a browser global (window.Rules) and as a CommonJS module for node --test.
  */
@@ -17,7 +17,7 @@
      Standards (Licensing and Registration of Food Businesses) Regulations, 2011 made under
      it set up a registration-or-licence structure with a State and a Central licensing
      authority. These are the tier NAMES, which is all that is asserted here: which tier a
-     given business falls in is decided by figures that are not shipped (see CRITERIA). */
+     given business falls in is decided by the criteria and the kind of business. */
   var TIERS = {
     registration: { id: "registration", rank: 1, label: "Basic Registration", short: "Registration" },
     state: { id: "state", rank: 2, label: "State Licence", short: "State" },
@@ -26,8 +26,8 @@
 
   var TIER_SOURCE =
     "Food Safety and Standards Act, 2006 and the Food Safety and Standards (Licensing and " +
-    "Registration of Food Businesses) Regulations, 2011 made under it — registration, State " +
-    "licence and Central licence. Tier names only; no figure is taken from recall.";
+    "Registration of Food Businesses) Regulations, 2011 made under it, as amended on " +
+    "10 March 2026 — registration, State licence and Central licence.";
 
   var TIER_ORDER = ["registration", "state", "central"];
 
@@ -39,9 +39,8 @@
      "up to and including X" covers a regulation worded "exceeding X" too — you enter
      the same X either way, so there is no inclusive/exclusive guess to make.
 
-     `unit` for a capacity criterion is yours to write: the regulations set capacity
-     criteria in different units for different kinds of business (per-day quantity,
-     per-day volume, head count), so this tool does not assume one.
+     Turnover is the only one. Until 31 March 2026 daily capacity limits counted too; the
+     FSSAI order of 13 March 2026 (CURRENT.source) replaced them from 1 April 2026.
      --------------------------------------------------------------------------- */
   var CRITERIA = [
     {
@@ -67,71 +66,102 @@
       source: "",
       effectiveDate: "",
       verified: false
-    },
-    {
-      id: "capacity",
-      ruleset: "general",
-      kind: "capacity",
-      label: "Handling / production capacity",
-      unit: "",
-      dp: 3,
-      bands: [
-        {
-          upTo: null,
-          tier: "registration",
-          lookFor: "Upper capacity limit for basic Registration, in the unit the regulation uses for your kind of business."
-        },
-        {
-          upTo: null,
-          tier: "state",
-          lookFor: "Upper capacity limit for a State Licence. Above this figure a Central Licence applies."
-        }
-      ],
-      above: "central",
-      source: "",
-      effectiveDate: "",
-      verified: false
     }
   ];
 
-  /* Activity types. `ruleset: null` means this tool has NO criteria loaded for that kind of
-     business — the tool says so and refuses to guess, it does not fall back to the general
-     turnover bands. The regulations set separate capacity criteria for several of these. */
+  /* The turnover limits in force: Registration up to one and a half crore rupees, State Licence
+     up to fifty crore, Central above. In paise. FSSAI order dated 13 March 2026, effective
+     1 April 2026, which replaces every earlier threshold or criterion. */
+  var CURRENT = {
+    turnover: [1500000000, 50000000000],
+    source: "FSSAI order of 13 March 2026, F. No. RCD-01002/1/2021-Regulatory-FSSAI-Part(1)",
+    url: "https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf",
+    effectiveDate: "2026-04-01",
+    /* The limits before that date: twelve lakh and twenty crore rupees. Kept only to
+       recognise them in figures saved earlier. */
+    before: [120000000, 20000000000]
+  };
+
+  /* Kinds of business with their own rule. FoSCoS list of kinds of business, updated on
+     1 April 2026. */
+  var KIND_SOURCE = {
+    source: "FoSCoS kind of business list, updated 1 April 2026",
+    url: "https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf",
+    effectiveDate: "2026-04-01"
+  };
+
+  var NO_CENTRAL = {
+    tier: "state", open: true,
+    text: "The FoSCoS list shows no Central Licence for size for this kind of business, but the order of 13 March 2026 puts turnover this high under one. Confirm on FoSCoS which applies."
+  };
+
+  /* Activity types.
+     `floor` is the lowest tier for that kind of business whatever the turnover.
+     `cap` is the highest tier that turnover alone can give it.
+     `open: true` means the official list can be read more than one way there: the verdict
+     stays a draft and says so.
+     `ruleset: null` means this tool has NO criteria for that kind of business — the tool says
+     so and refuses to guess, it does not fall back to the general turnover bands. */
   var ACTIVITIES = [
-    { id: "caterer", label: "Caterer / outdoor catering", ruleset: "general" },
+    {
+      id: "caterer", label: "Caterer / outdoor catering / mid-day meal caterer", ruleset: "general",
+      floor: { tier: "state", text: "A caterer needs at least a State Licence, however small the turnover. Registration is not open to caterers." }
+    },
     { id: "cloud-kitchen", label: "Cloud kitchen (delivery only)", ruleset: "general" },
-    { id: "restaurant", label: "Restaurant / small-hotel F&B outlet", ruleset: "general" },
-    { id: "homestay-kitchen", label: "Homestay or guest-house kitchen", ruleset: "general" },
-    { id: "canteen", label: "Institutional canteen or mess", ruleset: "general" },
     {
-      id: "dairy-unit", label: "Milk chilling or dairy processing unit", ruleset: null,
-      why: "The regulations set a separate per-day capacity criterion for milk and milk products. It is not loaded in this tool."
+      id: "restaurant", label: "Restaurant / small-hotel F&B outlet", ruleset: "general",
+      note: "If you run the hotel itself, pick one of the hotel kinds instead: star hotels have their own rule."
+    },
+    { id: "hotel", label: "Hotel without a star rating", ruleset: "general", cap: NO_CENTRAL },
+    {
+      id: "hotel-star", label: "Hotel, one to four star", ruleset: "general", cap: NO_CENTRAL,
+      floor: {
+        tier: "state", open: true,
+        text: "The FoSCoS list gives hotels up to four stars a State Licence, and small hotels a Registration. It does not say which applies to a small star hotel. Confirm on FoSCoS."
+      }
     },
     {
-      id: "manufacturer", label: "Food manufacturing or processing unit", ruleset: null,
-      why: "The regulations set a separate per-day production-capacity criterion for manufacturers. It is not loaded in this tool."
+      id: "hotel-five", label: "Hotel, five star or above", ruleset: "general",
+      floor: { tier: "central", text: "A hotel of five stars or above needs a Central Licence at any turnover." }
+    },
+    { id: "homestay-kitchen", label: "Homestay or guest-house kitchen", ruleset: "general", cap: NO_CENTRAL },
+    { id: "canteen", label: "Institutional canteen or mess", ruleset: "general", cap: NO_CENTRAL },
+    { id: "dairy-unit", label: "Milk chilling or dairy processing unit", ruleset: "general" },
+    {
+      id: "manufacturer", label: "Food manufacturing or processing unit", ruleset: "general",
+      note: "If you make proprietary food, health supplements or nutraceuticals, non-specified food or Ayurveda Aahara, or irradiate food, you need a Central Licence at any turnover: add that as a condition below."
     },
     {
-      id: "slaughterhouse", label: "Meat processing or slaughterhouse", ruleset: null,
-      why: "The regulations set a separate criterion based on animals or birds slaughtered per day. It is not loaded in this tool."
+      id: "mill", label: "Grain, cereal or pulse mill", ruleset: "general",
+      floor: {
+        tier: "state", open: true,
+        text: "The FoSCoS list gives mills a State Licence without any limit on turnover, but its Registration row makes no exception for small mills. Confirm on FoSCoS."
+      },
+      cap: { tier: "state", text: "A mill takes a State Licence with no upper turnover limit." }
     },
+    { id: "slaughterhouse", label: "Meat processing or slaughterhouse", ruleset: "general" },
     {
       id: "other", label: "Something else", ruleset: null,
-      why: "No criteria are loaded for this activity in this tool's data file."
+      why: "Look up your kind of business on the FoSCoS list: some kinds have their own rule."
     }
   ];
 
   /* Activity-based triggers: conditions that force a tier whatever the turnover is. Shipped
-     EMPTY on purpose. Several kinds of food business need a Central licence regardless of
-     size; which ones, and under which clause, is for you to read off the regulation and add
-     here. An empty list is reported as a gap in every verdict — it is never read as
+     EMPTY on purpose: the note names what the FoSCoS list holds, and you add what applies to
+     you. An empty list is reported as a gap in every verdict — it is never read as
      "no trigger applies". */
   var TRIGGERS = [];
 
   var TRIGGER_NOTE =
-    "Some food businesses need a Central Licence whatever their turnover. This tool ships no " +
-    "list of those conditions, because an incomplete list would read as a clean bill. Add each " +
-    "condition that applies to you from the current regulation, with its source.";
+    "Some food businesses need a Central Licence whatever their turnover. The FoSCoS kind of " +
+    "business list (updated 1 April 2026) names importers, e-commerce, trader exporters, makers " +
+    "of an export product that does not meet FSSAI standards, export oriented units, proprietary " +
+    "food, supplements and nutraceuticals, non-specified food, Ayurveda Aahara, food irradiation, " +
+    "and premises in an airport or seaport. A business in two or more states needs one more " +
+    "Central Licence for its head office. Food service at railway stations and in Central " +
+    "Government establishments goes to the Central authority at every size: as a Registration in " +
+    "the lower turnover band, as a licence above it. Add each condition that applies to you, with " +
+    "its source.";
 
   /* ---------------------------------------------------------------------------
      DISPLAY BOARD — this tool's own working layout. NOT the prescribed display.
@@ -140,7 +170,7 @@
      the layout is defined.
      --------------------------------------------------------------------------- */
   var BOARD = {
-    version: "board-layout-v1",
+    version: "board-layout-v2",
     prescribed: false,
     source: "",
     stamp: "THIS TOOL'S OWN WORKING LAYOUT — NOT THE PRESCRIBED DISPLAY",
@@ -155,9 +185,15 @@
       { id: "brand", label: "Trade / brand name of the premises", required: false },
       { id: "address", label: "Address of the licensed premises", required: true, multiline: true },
       { id: "licenceNo", label: "Licence / registration number", required: true, mono: true },
-      { id: "tier", label: "Licence tier held", required: true, derived: true },
+      {
+        id: "tier", label: "Licence tier held", required: true, derived: true,
+        hint: "As printed on your certificate. An older licence keeps its tier until you move it on FoSCoS, even if the tier worked out above is now a lower one."
+      },
       { id: "validFrom", label: "Valid from", required: true, date: true },
-      { id: "validTo", label: "Valid up to", required: true, date: true },
+      {
+        id: "validTo", label: "Valid up to", required: true, date: true,
+        hint: "Only if your certificate prints this date. A licence issued on or after 1 April 2026 has no expiry date: leave this empty and the board says so. If yours is older, check its status and the annual fee due date on FoSCoS before the printed date."
+      },
       { id: "categories", label: "Kind of food business carried on", required: false, multiline: true },
       { id: "fsSupervisor", label: "Person responsible for food safety at the premises", required: false },
       { id: "grievance", label: "Where a customer can complain", required: false, multiline: true }
@@ -167,6 +203,16 @@
       "A display board does not replace the licence certificate, which the regulation may require to be displayed in its own right.",
       "The official FSSAI logo and licence number format are not reproduced by this tool."
     ]
+  };
+
+  /* A licence or registration issued on or after this date has no expiry date: it stays valid
+     until it is suspended, cancelled or surrendered. Regulation 2.1.7 as replaced on
+     10 March 2026 (https://taxguru.in/?p=1031206) and the FSSAI FAQ of 27 March 2026,
+     questions 4 and 12
+     (https://www.fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf). */
+  var NO_EXPIRY = {
+    from: "2026-04-01",
+    text: "No expiry date. Valid until suspended, cancelled or surrendered."
   };
 
   /* ---------------------------------------------------------------------------
@@ -202,6 +248,14 @@
     "This tool does not reproduce them. Every item here is this tool's own wording of general " +
     "food-hygiene practice and is marked unverified until you record the requirement it comes from.";
 
+  /* The fee is now an annual one, and can be paid for any number of years at once (FSSAI FAQ
+     of 27 March 2026, question 5). `before` is the old wording, to recognise it in a list
+     saved earlier. */
+  var APPLY_FEE = {
+    text: "The annual fee for this tier, for one year or for several at once, paid as the authority directs.",
+    before: "The fee for this tier and the period applied for, paid as the authority directs."
+  };
+
   /* Application checklist — a working list, per tier. Same deal: unverified until sourced
      against what the licensing authority actually asks for. */
   var APPLY = [
@@ -216,7 +270,7 @@
     { id: "a-water", text: "Water analysis report from a recognised or notified laboratory for the water used in the process.", tiers: ["state", "central"], src: "", verified: false },
     { id: "a-fsms", text: "Food safety management system plan, or a statement of the safety measures you take.", tiers: ["state", "central"], src: "", verified: false },
     { id: "a-nocs", text: "Any no-objection certificate or municipal / local-body licence your authority asks for.", tiers: ["registration", "state", "central"], src: "", verified: false },
-    { id: "a-fee", text: "The fee for this tier and the period applied for, paid as the authority directs.", tiers: ["registration", "state", "central"], src: "", verified: false }
+    { id: "a-fee", text: APPLY_FEE.text, tiers: ["registration", "state", "central"], src: "", verified: false }
   ];
 
   var APPLY_NOTE =
@@ -225,17 +279,17 @@
     "the current application requirements published by your licensing authority before you apply, " +
     "and record where you confirmed each line.";
 
-  /* No fee, validity period, penalty, form number or section number is shipped by this tool.
+  /* No fee amount, penalty, form number or section number is shipped by this tool.
      Where one is needed it is a field you fill in, not a value this tool asserts. */
 
   var api = {
     DATA_VERSION: DATA_VERSION,
     TIERS: TIERS, TIER_SOURCE: TIER_SOURCE, TIER_ORDER: TIER_ORDER,
-    CRITERIA: CRITERIA, ACTIVITIES: ACTIVITIES,
+    CRITERIA: CRITERIA, CURRENT: CURRENT, ACTIVITIES: ACTIVITIES, KIND_SOURCE: KIND_SOURCE,
     TRIGGERS: TRIGGERS, TRIGGER_NOTE: TRIGGER_NOTE,
-    BOARD: BOARD,
+    BOARD: BOARD, NO_EXPIRY: NO_EXPIRY,
     HYGIENE: HYGIENE, HYGIENE_SOURCE_NOTE: HYGIENE_SOURCE_NOTE,
-    APPLY: APPLY, APPLY_NOTE: APPLY_NOTE
+    APPLY: APPLY, APPLY_FEE: APPLY_FEE, APPLY_NOTE: APPLY_NOTE
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Rules = api;
