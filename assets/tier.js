@@ -138,6 +138,21 @@
     return validFrom && validFrom >= noExpiry.from ? noExpiry.text : "";
   }
 
+  /* An end date typed for a licence that should not have one. Earlier versions of this tool
+     asked everybody for it, so a saved board can hold a made-up date. */
+  function endDateDoubtful(validFrom, validTo, noExpiry) {
+    return !!(validTo && validFrom && validFrom >= noExpiry.from);
+  }
+
+  /* The tier a board states: the one the certificate prints. The worked-out tier stands in for
+     it only on a licence from after the change, because an older one was granted under the limits
+     of its day and keeps its tier. */
+  function boardTier(held, validFrom, verdict, noExpiry) {
+    if (held) return labelOf(held);
+    if (!verdict || !verdict.tier || (validFrom && validFrom < noExpiry.from)) return "";
+    return labelOf(verdict.tier) + (verdict.status === "draft" ? " (" + verdict.statusLabel + ")" : "");
+  }
+
   /* ---- the verdict ------------------------------------------------------------------ */
 
   /* input = {
@@ -244,6 +259,7 @@
       if (cap && rankOf(line.tier) > rankOf(cap.tier)) {
         line.tier = cap.tier;
         line.tierLabel = labelOf(cap.tier);
+        line.capped = true;
         v.gaps.push(cap.text);
         if (cap.open) v.open.push(cap.text);
       }
@@ -346,7 +362,9 @@
       if (l.kind === "rule") return "the kind of business is “" + l.enteredShown + "”, for which " + labelOf(l.tier) + " is the lowest tier";
       return l.kind === "activity"
         ? l.label + " applies, which this tool has recorded as requiring " + labelOf(l.tier)
-        : l.label + " of " + l.enteredShown + " is " + l.comparedTo + ", which this tool has recorded as " + labelOf(l.tier);
+        : l.label + " of " + l.enteredShown + " is " + l.comparedTo + (l.capped
+          ? ", but turnover alone takes this kind of business no higher than " + labelOf(l.tier)
+          : ", which this tool has recorded as " + labelOf(l.tier));
     }).join("; and ") + ".";
   }
 
@@ -376,6 +394,7 @@
     isLoaded: isLoaded, isVerified: isVerified, verifyErrors: verifyErrors,
     bandFor: bandFor, bandOrderError: bandOrderError,
     isCurrent: isCurrent, isOutdated: isOutdated, validUpTo: validUpTo,
+    endDateDoubtful: endDateDoubtful, boardTier: boardTier,
     determine: determine, reason: reason, auditSummary: auditSummary
   };
   if (typeof module === "object" && module.exports) module.exports = api;

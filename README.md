@@ -82,7 +82,8 @@ need to know which door to knock on.
 | Kinds of business with their own rule: caterers, star hotels, mills, canteens, guest houses. | Applied by kind. [FoSCoS kind of business list, updated 1 April 2026](https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf). |
 | No expiry date for a licence issued on or after 1 April 2026; annual fee for any number of years at once. | Shown on the board and in the checklist. [FSSAI FAQ, 27 March 2026](https://www.fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf), questions 4, 5 and 12. |
 | Suspension for a missed annual fee or return, and surrender within 30 days of closing: regulation 2.1.7, from 10 March 2026. | Explained on the page. [Gazette text](https://taxguru.in/?p=1031206). |
-| Annual return by 31 May, for licence holders who make, repack, relabel or import. | Mentioned on the page. [Secondary source](https://www.compliancecalendar.in/learn/fssai-annual-return-for-manufacturers); the FSSAI order was not read. |
+| Annual return by 31 May, for licence holders who make, repack, relabel or import. | Mentioned on the page. [FSSAI licensing FAQ, 21 July 2022](https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf), questions 47, 95 and 96. |
+| Central Licences that come on top of a kitchen's own: head office of a business in two or more states, and selling food on your own website, app or platform. | Explained beside the conditions, not added to the tier. Same FAQ, questions 31, 80 and 117: a seller only listed on somebody else's platform is not an e-commerce operator. |
 | Hygienic and sanitary practices in the schedules to those regulations | **Not reproduced.** The self-audit is this tool's own working checklist and says so; replace each item with the requirement that applies to you and record where you read it. |
 | The prescribed licence display | **Not reproduced.** See above. |
 | Fee amounts, penalties, form numbers | **None are stated.** Where one is needed it is a field you fill in. |
@@ -94,7 +95,10 @@ something the 2026 rules overtook, a box at the top names it: turnover limits re
 1 April 2026, daily capacity limits, or the old wording of the fee line. The tier still follows
 your saved turnover limits, but it is marked as a draft. Saved capacity limits are no longer
 compared. **Take the current rules** replaces what the box names in one step; you then confirm
-the new limits as before. Dates on a saved board stay as you typed them.
+the new limits as before. Dates on a saved board stay as you typed them, and the tool asks you
+to check an end date on a licence valid from 1 April 2026 or later. On a board for an older
+licence, choose the tier your certificate prints: it is no longer taken from the tier worked out
+today.
 
 ## Install and run
 

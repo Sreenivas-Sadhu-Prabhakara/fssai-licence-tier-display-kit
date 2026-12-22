@@ -461,3 +461,34 @@ test("tier ranks order registration below state below central", () => {
   for (const id of R.TIER_ORDER) assert.equal(R.TIERS[id].rank, T.rankOf(id));
   assert.match(R.TIER_SOURCE, /Food Safety and Standards Act, 2006/);
 });
+
+/* ---- found in review ------------------------------------------------------------------ */
+
+test("a board never states today's worked-out tier for an older licence", () => {
+  const verdict = { tier: "registration", status: "determined", statusLabel: "" };
+  assert.equal(T.boardTier("", "2024-06-01", verdict, R.NO_EXPIRY), "");
+  assert.equal(T.boardTier("", "2026-03-31", verdict, R.NO_EXPIRY), "");
+  assert.equal(T.boardTier("", "2026-04-01", verdict, R.NO_EXPIRY), "Basic Registration");
+  assert.equal(T.boardTier("state", "2024-06-01", verdict, R.NO_EXPIRY), "State Licence");
+  assert.equal(T.boardTier("", "2026-04-01", { tier: "state", status: "draft", statusLabel: "DRAFT" }, R.NO_EXPIRY), "State Licence (DRAFT)");
+  assert.equal(T.boardTier("", "", null, R.NO_EXPIRY), "");
+});
+
+test("an end date on a licence valid from 1 April 2026 is questioned, an older one is not", () => {
+  assert.equal(T.endDateDoubtful("2026-04-01", "2031-03-31", R.NO_EXPIRY), true);
+  assert.equal(T.endDateDoubtful("2026-03-31", "2031-03-30", R.NO_EXPIRY), false);
+  assert.equal(T.endDateDoubtful("2026-04-01", "", R.NO_EXPIRY), false);
+  assert.equal(T.endDateDoubtful("", "2031-03-31", R.NO_EXPIRY), false);
+});
+
+test("where turnover is capped, the reason does not call the top band a State Licence", () => {
+  const v = shipped("canteen", "600000000");
+  assert.equal(v.tier, "state");
+  assert.match(T.reason(v), /no higher than State Licence/);
+  assert.doesNotMatch(T.reason(v), /recorded as State Licence/);
+});
+
+test("the conditions note keeps apart the licences that come on top of a kitchen's own", () => {
+  assert.match(R.TRIGGER_NOTE, /do not add them here/);
+  assert.match(R.TRIGGER_NOTE, /listed on somebody else's.*does not need one/);
+});

@@ -105,9 +105,13 @@
   var ACTIVITIES = [
     {
       id: "caterer", label: "Caterer / outdoor catering / mid-day meal caterer", ruleset: "general",
-      floor: { tier: "state", text: "A caterer needs at least a State Licence, however small the turnover. Registration is not open to caterers." }
+      floor: { tier: "state", text: "A caterer needs at least a State Licence, however small the turnover. Registration is not open to caterers." },
+      note: "At a railway station or in a Central Government establishment it is different: see the conditions below."
     },
-    { id: "cloud-kitchen", label: "Cloud kitchen (delivery only)", ruleset: "general" },
+    {
+      id: "cloud-kitchen", label: "Cloud kitchen (delivery only)", ruleset: "general",
+      note: "Turnover decides the tier. Being listed on a platform such as Swiggy or Zomato does not change it."
+    },
     {
       id: "restaurant", label: "Restaurant / small-hotel F&B outlet", ruleset: "general",
       note: "If you run the hotel itself, pick one of the hotel kinds instead: star hotels have their own rule."
@@ -149,19 +153,25 @@
   /* Activity-based triggers: conditions that force a tier whatever the turnover is. Shipped
      EMPTY on purpose: the note names what the FoSCoS list holds, and you add what applies to
      you. An empty list is reported as a gap in every verdict — it is never read as
-     "no trigger applies". */
+     "no trigger applies".
+     The two licences that come on top of the kitchen's own are kept apart, because ticking them
+     here would hide the kitchen's own tier. FSSAI licensing FAQ of 21 July 2022, questions 31,
+     80 and 117
+     (https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf). */
   var TRIGGERS = [];
 
   var TRIGGER_NOTE =
     "Some food businesses need a Central Licence whatever their turnover. The FoSCoS kind of " +
-    "business list (updated 1 April 2026) names importers, e-commerce, trader exporters, makers " +
+    "business list (updated 1 April 2026) names importers, trader exporters, makers " +
     "of an export product that does not meet FSSAI standards, export oriented units, proprietary " +
     "food, supplements and nutraceuticals, non-specified food, Ayurveda Aahara, food irradiation, " +
-    "and premises in an airport or seaport. A business in two or more states needs one more " +
-    "Central Licence for its head office. Food service at railway stations and in Central " +
+    "and premises in an airport or seaport. Food service at railway stations and in Central " +
     "Government establishments goes to the Central authority at every size: as a Registration in " +
     "the lower turnover band, as a licence above it. Add each condition that applies to you, with " +
-    "its source.";
+    "its source. Two Central Licences come on top of each kitchen's own, so do not add them here: " +
+    "one for the head office of a business in two or more states, and one for selling food on your " +
+    "own website, app or platform. Being listed on somebody else's, such as Swiggy or Zomato, does " +
+    "not need one.";
 
   /* ---------------------------------------------------------------------------
      DISPLAY BOARD — this tool's own working layout. NOT the prescribed display.
@@ -192,7 +202,7 @@
       { id: "validFrom", label: "Valid from", required: true, date: true },
       {
         id: "validTo", label: "Valid up to", required: true, date: true,
-        hint: "Only if your certificate prints this date. A licence issued on or after 1 April 2026 has no expiry date: leave this empty and the board says so. If yours is older, check its status and the annual fee due date on FoSCoS before the printed date."
+        hint: "A licence issued on or after 1 April 2026 has no expiry date: leave this empty and the board says so. If yours is older, check its status and the annual fee due date on FoSCoS before the printed date."
       },
       { id: "categories", label: "Kind of food business carried on", required: false, multiline: true },
       { id: "fsSupervisor", label: "Person responsible for food safety at the premises", required: false },

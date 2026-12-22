@@ -84,7 +84,7 @@
       }
     });
     retiredCriteria().forEach(function (c) {
-      out.push("Your saved capacity limits (" + figures(c) + ") are no longer used: since 1 April 2026 capacity does not decide the tier.");
+      out.push((c.bands.some(function (b) { return b.upTo != null; }) ? "Your saved capacity limits (" + figures(c) + ") are" : "The capacity you entered (" + S.values[c.id] + ") is") + " no longer used: since 1 April 2026 capacity does not decide the tier.");
     });
     if (oldFeeItem()) out.push("Your saved application checklist still speaks of a fee for “the period applied for”: since 1 April 2026 the fee is an annual one.");
     $("law-notice").hidden = out.length === 0;
@@ -307,14 +307,14 @@
       var hint = f.hint ? '<p class="fine">' + esc(f.hint) + "</p>" : "";
       if (f.derived) {
         out.push('<div class="field"><label for="b-' + esc(f.id) + '">' + esc(f.label) + '</label><select id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '">' +
-          '<option value="">as worked out above</option>' +
+          '<option value="">as worked out above, if valid from 1 April 2026 or later</option>' +
           Rules.TIER_ORDER.map(function (id) {
             return '<option value="' + esc(id) + '"' + (S.board[f.id] === id ? " selected" : "") + ">" + esc(Rules.TIERS[id].label) + "</option>";
           }).join("") + "</select>" + hint + "</div>");
         return;
       }
       out.push('<div class="field' + (f.multiline ? " wide" : "") + '"><label for="b-' + esc(f.id) + '">' + esc(f.label) +
-        (f.required ? ' <span class="hint">required on the board</span>' : "") + "</label>" +
+        (f.required ? ' <span class="hint">' + (f.id === "validTo" ? "only if your certificate prints it" : "required on the board") + "</span>" : "") + "</label>" +
         (f.multiline
           ? '<textarea id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '" rows="2" maxlength="300">' + v + "</textarea>"
           : '<input type="' + (f.date ? "date" : "text") + '" id="b-' + esc(f.id) + '" data-b="' + esc(f.id) + '" maxlength="120" value="' + v + '">') +
@@ -326,15 +326,12 @@
   function boardValue(f) {
     if (f.id === "fbo" && !S.board.fbo) return S.fbo || "";
     if (f.id === "validTo") return Tier.validUpTo(S.board.validFrom, S.board.validTo, Rules.NO_EXPIRY);
-    if (f.derived && f.id === "tier") {
-      if (S.board.tier) return Tier.labelOf(S.board.tier);
-      if (!lastVerdict || !lastVerdict.tier) return "";
-      return Tier.labelOf(lastVerdict.tier) + (lastVerdict.status === "draft" ? " (" + lastVerdict.statusLabel + ")" : "");
-    }
+    if (f.id === "tier") return Tier.boardTier(S.board.tier, S.board.validFrom, lastVerdict, Rules.NO_EXPIRY);
     return S.board[f.id] || "";
   }
 
   function renderBoard() {
+    $("board-date-note").hidden = !Tier.endDateDoubtful(S.board.validFrom, S.board.validTo, Rules.NO_EXPIRY);
     var rows = Rules.BOARD.fields.map(function (f) {
       var v = boardValue(f);
       return '<tr><th>' + esc(f.label) + "</th><td" + (f.mono ? ' class="mono"' : "") + ">" +
@@ -387,9 +384,9 @@
         ? esc(Tier.labelOf(l.tier)) + (l.verified ? "" : ' <span class="chip bad">unverified</span>')
         : '<span class="chip bad">' + (l.state === "error" ? "error" : l.state === "not-entered" ? "not entered" : "no figures loaded") + "</span>";
       return "<tr" + (l.decisive ? ' class="decisive"' : "") + "><td>" + esc(l.label) +
-        (l.decisive ? ' <span class="chip ok">decisive</span>' : "") + "</td><td class=\"num\">" +
-        (l.enteredShown ? esc(l.enteredShown) : "—") + '</td><td>' + (l.comparedTo ? esc(l.comparedTo) : "—") +
-        "</td><td>" + gives + "</td></tr>";
+        (l.decisive ? ' <span class="chip ok">decisive</span>' : "") + "</td><td class=\"num\" data-l=\"You entered\">" +
+        (l.enteredShown ? esc(l.enteredShown) : "—") + '</td><td data-l="Compared against">' + (l.comparedTo ? esc(l.comparedTo) : "—") +
+        '</td><td data-l="Gives">' + gives + "</td></tr>";
     }).join("");
     $("v-rows").innerHTML = rows || '<tr><td colspan="4">Nothing compared yet.</td></tr>';
 

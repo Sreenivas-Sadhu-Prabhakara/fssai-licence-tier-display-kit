@@ -33,6 +33,14 @@ input[aria-invalid="true"] { border-color:var(--bad); }
 #v-table td, #v-table th { vertical-align:top; font-size:.84rem; }
 #v-table tr.decisive td { background:color-mix(in srgb,var(--tool) 9%,transparent); }
 #v-table tr.decisive td:first-child { font-weight:700; }
+/* Four columns do not fit a phone: stack each row under its labels. */
+@media screen and (max-width:620px){
+  #v-table, #v-table tbody, #v-table tr, #v-table td { display:block; }
+  #v-table thead { display:none; }
+  #v-table td { border-bottom:none; padding:3px 4px; }
+  #v-table tr { border-bottom:1px solid var(--line); padding:6px 0; }
+  #v-table td[data-l]::before { content:attr(data-l) ": "; color:var(--ink-2); font-weight:400; }
+}
 
 /* threshold editor */
 .crit { border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:0 0 16px; background:var(--surface-2); }
@@ -107,5 +115,5 @@ input[aria-invalid="true"] { border-color:var(--bad); }
   body[data-print] .pbox.pno { border-color:#b91c1c; color:#b91c1c; font-weight:700; }
   body[data-print] .ptext { font-size:.9rem; }
   body[data-print] .psrc { grid-column:2; font-size:.72rem; color:#6c6a76; }
-  body[data-print="board"] #board-warning { display:none !important; }
+  body[data-print="board"] #board-warning, body[data-print="board"] #board-date-note { display:none !important; }
 }
